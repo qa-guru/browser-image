@@ -1,13 +1,13 @@
 {
   "chrome": {
-    "default_major": 159,
-    "regression_major": 158,
+    "default_major": 160,
+    "regression_major": 159,
     "compat_majors": [
       148
     ],
     "versions": {
-      "159": "159.0.8154.59",
-      "158": "158.0.8127.107"
+      "160": "160.0.8195.19",
+      "159": "159.0.8154.59"
     }
   },
   "firefox": {
