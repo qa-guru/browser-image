@@ -80,6 +80,14 @@ def rewrite_webdriver(catalog: dict[str, Any], pins: dict, browsers: set[str]) -
 def rewrite_playwright(catalog: dict[str, Any], pins: dict) -> None:
     default = str(pins["playwright"]["default"])
     regression = str(pins["playwright"]["regression"])
+    # compat_versions are never rotated out: the Go pyramid smoke client
+    # (playwright-go max 1.64.x) and the test-evolution constructor pin are
+    # hard consumers — dropping them breaks prod validation and students.
+    compat = [str(v) for v in (pins["playwright"].get("compat_versions") or [])]
+    keep: list[str] = []
+    for ver in (default, regression, *compat):
+        if ver not in keep:
+            keep.append(ver)
     for name, block in catalog.items():
         if not name.startswith(PW_PREFIX):
             continue
@@ -90,7 +98,7 @@ def rewrite_playwright(catalog: dict[str, Any], pins: dict) -> None:
             raise SystemExit(f"{name}: no template")
         repo = f"qaguru/{name}"
         new_versions: dict[str, Any] = {}
-        for ver in (default, regression):
+        for ver in keep:
             entry = deepcopy(warm_t)
             entry["image"] = f"{repo}:{ver}"
             if "playwrightVersion" in entry:
@@ -371,6 +379,14 @@ def cmd_self_check() -> int:
     check("pw default", catalog["playwright-chromium"]["default"] == "1.63.0")
     check("pw min", "1.63.0-min" in catalog["playwright-chromium"]["versions"])
     check("pw dropped 1.61.1", "1.61.1" not in catalog["playwright-chromium"]["versions"])
+    pins["playwright"]["compat_versions"] = ["1.61.1"]
+    rewrite_playwright(catalog, pins)
+    check("pw compat kept", "1.61.1" in catalog["playwright-chromium"]["versions"])
+    check("pw compat min kept", "1.61.1-min" in catalog["playwright-chromium"]["versions"])
+    check("pw compat no dup", list(catalog["playwright-chromium"]["versions"]).count("1.63.0") == 1)
+    del pins["playwright"]["compat_versions"]
+    rewrite_playwright(catalog, pins)
+    check("pw compat drops again", "1.61.1" not in catalog["playwright-chromium"]["versions"])
     dumped = compact_short_lists(
         json.dumps(
             {
