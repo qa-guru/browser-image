@@ -20,9 +20,7 @@ ENV PW_HOST=0.0.0.0 \
     PW_BROWSER_NAME="Microsoft Edge" \
     PW_BROWSER_CHANNEL=msedge \
     DISPLAY=:99 \
-    DISPLAY_NUM=99 \
-    NODE_PATH=/usr/lib/node_modules
-
+    DISPLAY_NUM=99
 USER root
 COPY shared/install-vnc-deps.sh /tmp/install-vnc-deps.sh
 RUN bash /tmp/install-vnc-deps.sh \
@@ -32,7 +30,7 @@ RUN bash /tmp/install-vnc-deps.sh \
         x11-utils \
         x11vnc \
         xvfb \
-    && npm install -g "playwright-core@${PLAYWRIGHT_VERSION}" \
+    && npm install --prefix /opt/playwright --no-audit --no-fund --omit=dev "playwright-core@${PLAYWRIGHT_VERSION}" \
     && npx playwright install --with-deps msedge \
     && test -x /opt/microsoft/msedge/msedge \
     && rm -rf /var/lib/apt/lists/*

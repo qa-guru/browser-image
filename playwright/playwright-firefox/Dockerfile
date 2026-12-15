@@ -10,9 +10,7 @@ ENV PW_HOST=0.0.0.0 \
     PW_BROWSER_TYPE=firefox \
     PW_BROWSER_NAME=Firefox \
     DISPLAY=:99 \
-    DISPLAY_NUM=99 \
-    NODE_PATH=/usr/lib/node_modules
-
+    DISPLAY_NUM=99
 USER root
 COPY shared/install-vnc-deps.sh /tmp/install-vnc-deps.sh
 RUN bash /tmp/install-vnc-deps.sh \
@@ -22,7 +20,7 @@ RUN bash /tmp/install-vnc-deps.sh \
         x11-utils \
         x11vnc \
         xvfb \
-    && npm install -g "playwright-core@${PLAYWRIGHT_VERSION}" \
+    && npm install --prefix /opt/playwright --no-audit --no-fund --omit=dev "playwright-core@${PLAYWRIGHT_VERSION}" \
     && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /opt/playwright /tmp/.X11-unix \

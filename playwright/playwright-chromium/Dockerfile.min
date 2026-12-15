@@ -16,12 +16,11 @@ ENV PW_HOST=0.0.0.0 \
     PW_HEADLESS=true \
     PW_BROWSER_TYPE=${PW_BROWSER_TYPE} \
     PW_BROWSER_NAME=${PW_BROWSER_NAME} \
-    NODE_PATH=/usr/lib/node_modules \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 USER root
 RUN rm -rf /ms-playwright/firefox-* /ms-playwright/webkit-* \
-    && npm install -g "playwright-core@${PLAYWRIGHT_VERSION}" \
+    && npm install --prefix /opt/playwright --no-audit --no-fund --omit=dev "playwright-core@${PLAYWRIGHT_VERSION}" \
     && mkdir -p /opt/playwright
 
 COPY --from=init /usr/bin/dumb-init /usr/bin/dumb-init

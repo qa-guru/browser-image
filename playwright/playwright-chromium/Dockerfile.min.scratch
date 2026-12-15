@@ -18,7 +18,6 @@ ENV LANG=C.UTF-8 \
     PW_HEADLESS=true \
     PW_BROWSER_TYPE=${PW_BROWSER_TYPE} \
     PW_BROWSER_NAME=${PW_BROWSER_NAME} \
-    NODE_PATH=/usr/lib/node_modules \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
 RUN apt-get update \
@@ -36,7 +35,7 @@ RUN mkdir -p /ms-playwright /ms-playwright-agent /opt/playwright \
     && npm init -y \
     && npm i "playwright-core@${PLAYWRIGHT_VERSION}" \
     && npm exec --no -- playwright-core install --with-deps chromium \
-    && npm install -g "playwright-core@${PLAYWRIGHT_VERSION}" \
+    && npm install --prefix /opt/playwright --no-audit --no-fund --omit=dev "playwright-core@${PLAYWRIGHT_VERSION}" \
     && rm -rf /ms-playwright-agent /root/.npm \
     && chmod -R 777 /ms-playwright
 
